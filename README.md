@@ -6,7 +6,7 @@ Live: https://dking-2.github.io/exchangelog/
 
 ## Configure
 Everything lives in `config.js`:
-- `PAYHIP_PRODUCT_URL` – the Payhip product URL (replace `https://payhip.com/b/REPLACE_ME`). Until replaced, Buy buttons link to the Payhip store page.
+- `PAYHIP_PRODUCT_URL` – the Payhip product URL (replace `https://payhip.com/b/4EeGC`). Until replaced, Buy buttons link to the Payhip store page.
 - `PRO_CODE_HASHES` – SHA-256 hashes of valid Pro codes (uppercase alphanumerics only, dashes removed). The codes themselves are not in this repo.
 - `PAYHIP_PRODUCT_SECRET` – optional, enables online verification of Payhip-generated license keys (see tradeoffs).
 

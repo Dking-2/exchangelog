@@ -3,7 +3,7 @@
    PAYHIP_PRODUCT_URL -> your real Payhip product URL, e.g. "https://payhip.com/b/AbCdE"
    Until it is swapped, every Buy button falls back to the Payhip store page. */
 window.EXCHANGELOG_CONFIG = {
-  PAYHIP_PRODUCT_URL: "https://payhip.com/b/REPLACE_ME",
+  PAYHIP_PRODUCT_URL: "https://payhip.com/b/4EeGC",
   STORE_FALLBACK_URL: "https://payhip.com/DavidKingStore7878",
   PRICE_LABEL: "$9",
   FREE_ENTRY_LIMIT: 25,
