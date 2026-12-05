@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ExchangeLog – App</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="./"><i></i>ExchangeLog</a>
+  <nav><span id="planBadge" class="tag gray">Free</span> <a class="btn sm" data-buy href="#">Get Pro</a></nav>
+</div></header>
+
+<main class="wrap app">
+  <div id="storageWarn" class="banner bad hidden">Your browser blocked local storage (private mode?). Entries can't be saved. Open this page in a normal window.</div>
+  <div id="backupWarn" class="banner warn hidden"><span id="backupWarnTxt"></span><button class="btn sm" id="backupNow">Download backup</button></div>
+
+  <div class="tabs" role="tablist">
+    <button data-tab="log" class="on">Log</button>
+    <button data-tab="summary">Summary</button>
+    <button data-tab="reports">Reports <span class="proTag">PRO</span></button>
+    <button data-tab="data">Data &amp; Pro</button>
+  </div>
+
+  <!-- LOG -->
+  <section id="tab-log">
+    <div class="bar">
+      <button class="btn" id="addExchange">+ Exchange</button>
+      <button class="btn alt" id="addExpense">+ Expense</button>
+      <button class="btn alt" id="addNote">+ Note</button>
+      <span class="grow"></span>
+      <span class="small" id="limitInfo"></span>
+    </div>
+    <div class="bar">
+      <select id="fType" style="max-width:170px"><option value="">All types</option><option value="exchange">Exchanges</option><option value="expense">Expenses</option><option value="note">Notes</option></select>
+      <input id="fSearch" placeholder="Search text, location…" style="max-width:260px">
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section id="tab-summary" class="hidden">
+    <div id="summaryBox"></div>
+  </section>
+
+  <!-- REPORTS -->
+  <section id="tab-reports" class="hidden">
+    <div id="reportLock" class="banner info hidden"><span><b>Pro feature.</b> Court-style PDF reports, CSV export and text summaries unlock with Pro (<span data-price>$9</span> one-time).</span><a class="btn sm" data-buy href="#">Buy Pro</a></div>
+    <div class="card" id="reportCard">
+      <h3>Generate a report</h3>
+      <div class="cols">
+        <div class="f"><label for="rFrom">From</label><input type="date" id="rFrom"></div>
+        <div class="f"><label for="rTo">To</label><input type="date" id="rTo"></div>
+      </div>
+      <div class="cols">
+        <label style="font-weight:500"><input type="checkbox" id="rEx" checked style="width:auto"> Exchanges</label>
+        <label style="font-weight:500"><input type="checkbox" id="rExp" checked style="width:auto"> Expenses</label>
+        <label style="font-weight:500"><input type="checkbox" id="rNote" checked style="width:auto"> Notes</label>
+      </div>
+      <div class="bar" style="margin-top:12px">
+        <button class="btn" id="btnPdf">Create PDF report</button>
+        <button class="btn alt" id="btnCsv">Download CSV</button>
+        <button class="btn alt" id="btnText">Copy text summary</button>
+      </div>
+      <p class="small">“Create PDF report” opens your browser's print dialog – choose <b>Save as PDF</b>. Reports use neutral wording and include only what you logged.</p>
+    </div>
+    <h3 style="margin-top:22px">Report history &amp; re-check</h3>
+    <p class="small">Each report gets a SHA-256 fingerprint of the exact entries it contains. “Re-check” tells you whether those entries have changed since the report was made. It shows consistency, not truth.</p>
+    <div id="reportHist"></div>
+  </section>
+
+  <!-- DATA -->
+  <section id="tab-data" class="hidden">
+    <div class="grid">
+      <div class="card"><h3>People</h3>
+        <div class="f"><label for="pYou">Your name</label><input id="pYou" placeholder="You"></div>
+        <div class="f"><label for="pOther">Other parent's name</label><input id="pOther" placeholder="Other parent"></div>
+        <div class="f"><label for="pKids">Children (comma-separated)</label><input id="pKids" placeholder="Optional"></div>
+        <button class="btn sm" id="savePeople">Save</button>
+      </div>
+      <div class="card"><h3>Unlock Pro</h3>
+        <p id="proState" class="small"></p>
+        <div id="unlockForm">
+          <div class="f"><label for="proKey">Unlock code from your Payhip purchase</label><input id="proKey" placeholder="XLOG-XXXX-XXXX-XXXX" autocomplete="off"></div>
+          <button class="btn sm" id="unlockBtn">Unlock</button> <a class="btn sm alt" data-buy href="#">Buy Pro</a>
+          <p class="small" id="unlockMsg" style="margin-top:8px"></p>
+        </div>
+      </div>
+      <div class="card"><h3>Backup &amp; restore <span class="small">(free)</span></h3>
+        <p class="small">Your log lives only in this browser. Download a backup and keep it somewhere safe (email it to yourself, cloud drive, USB).</p>
+        <button class="btn sm" id="backupBtn">Download backup (JSON)</button>
+        <div class="f" style="margin-top:12px"><label for="restoreFile">Restore from backup</label><input type="file" id="restoreFile" accept="application/json,.json"></div>
+      </div>
+      <div class="card"><h3>Delete everything</h3>
+        <p class="small">Removes all entries and settings from this browser. Download a backup first. This can't be undone.</p>
+        <button class="btn sm danger" id="wipeBtn">Delete all data</button>
+      </div>
+    </div>
+    <p class="small" style="margin-top:18px">ExchangeLog is a record-keeping tool, not legal advice. Nothing you enter is sent to any server.</p>
+  </section>
+</main>
+
+<!-- Entry dialog -->
+<dialog id="dlg"><form method="dialog" id="entryForm" novalidate>
+  <h2 id="dlgTitle">Entry</h2>
+  <input type="hidden" id="eId"><input type="hidden" id="eType">
+  <div class="cols">
+    <div class="f"><label for="eDate">Date *</label><input type="date" id="eDate" required></div>
+    <div class="f" data-for="exchange"><label for="eSched">Scheduled time</label><input type="time" id="eSched"></div>
+    <div class="f" data-for="exchange"><label for="eActual">Actual time</label><input type="time" id="eActual"></div>
+  </div>
+  <div data-for="exchange">
+    <div class="cols">
+      <div class="f"><label for="eStatus">What happened</label><select id="eStatus">
+        <option value="on_time">Exchange completed on time</option><option value="late">Exchange completed late</option>
+        <option value="no_show">Exchange did not happen (missed)</option><option value="cancelled">Cancelled by agreement</option><option value="makeup">Make-up time</option></select></div>
+      <div class="f"><label for="eWho">Attributed to</label><select id="eWho"><option value="">n/a</option><option value="other">Other parent</option><option value="me">Me</option><option value="mutual">Mutual / agreed</option></select></div>
+      <div class="f"><label for="eDir">Direction</label><select id="eDir"><option value="receive">Children came to me</option><option value="handover">Children went to other parent</option></select></div>
+    </div>
+    <div class="f"><label for="eLoc">Location</label><input id="eLoc" placeholder="e.g. School front office"></div>
+  </div>
+  <div data-for="expense">
+    <div class="cols">
+      <div class="f"><label for="xAmt">Amount ($) *</label><input id="xAmt" inputmode="decimal" placeholder="0.00"></div>
+      <div class="f"><label for="xPaid">Paid by</label><select id="xPaid"><option value="me">Me</option><option value="other">Other parent</option></select></div>
+      <div class="f"><label for="xShare">My share (%)</label><input id="xShare" inputmode="numeric" value="50"></div>
+    </div>
+    <div class="cols">
+      <div class="f"><label for="xCat">Category</label><select id="xCat"><option>Medical</option><option>School</option><option>Activities</option><option>Childcare</option><option>Clothing</option><option>Travel</option><option>Other</option></select></div>
+      <div class="f"><label for="xReq">Reimbursement requested on</label><input type="date" id="xReq"></div>
+      <div class="f"><label for="xRepaid">Repaid on</label><input type="date" id="xRepaid"></div>
+    </div>
+    <div class="f"><label for="xDesc">What was it for?</label><input id="xDesc" placeholder="e.g. Dentist co-pay"></div>
+  </div>
+  <div data-for="note"><div class="f"><label for="nCat">Kind of note</label><select id="nCat"><option value="incident">Incident</option><option value="call">Phone call</option><option value="message">Message / email</option><option value="observation">Observation</option><option value="other">Other</option></select></div></div>
+  <div class="f"><label for="eNotes" id="notesLabel">Notes (facts only)</label><textarea id="eNotes" placeholder="What happened, in plain words. Who, what, when."></textarea></div>
+  <p class="small" id="editNote"></p>
+  <div class="dlg-acts"><button type="button" class="btn ghost" id="cancelBtn">Cancel</button><button type="button" class="btn danger hidden" id="delBtn">Delete</button><button type="submit" class="btn" id="saveBtn">Save</button></div>
+</form></dialog>
+
+<div id="reportView"></div>
+<script src="app.js"></script>
+</body>
+</html>
